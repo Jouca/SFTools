@@ -53,6 +53,8 @@ import {ConfirmDialogService} from '@src/Components/Common/ConfirmDialogService'
 import {Plural} from '@src/Model/Plural';
 import {PluralPipe} from '@src/Components/Common/PluralPipe';
 import {PluralWordPipe} from '@src/Components/Common/PluralWordPipe';
+import {SaveSettingsApplier} from '@src/Model/SaveFile/SaveSettingsApplier';
+import {CalculatorTransportTabComponent} from '@src/Components/Planner/Panels/Calculator/Tabs/Transport/CalculatorTransportTabComponent';
 
 @Component({
 	selector: 'planner-calculator',
@@ -69,6 +71,7 @@ import {PluralWordPipe} from '@src/Components/Common/PluralWordPipe';
 		CalculatorMachinesTabComponent,
 		CalculatorOptimisationTabComponent,
 		CalculatorOverclockingTabComponent,
+		CalculatorTransportTabComponent,
 		CalculatorPowerTabComponent,
 		CalculatorProductionTabComponent,
 		CalculatorRecipesTabComponent,
@@ -219,6 +222,7 @@ export class CalculatorComponent implements OnDestroy
 	public readonly loadFromSave = this.loadFromSaveSignal.asReadonly();
 
 	public constructor(
+		private readonly saveApplier: SaveSettingsApplier,
 		private readonly confirmDialog: ConfirmDialogService,
 		private readonly planManager: PlanManager,
 		public readonly planNames: PlanNameResolver,
@@ -522,11 +526,11 @@ export class CalculatorComponent implements OnDestroy
 			if (patch === null) {
 				this.notifications.showSuccess('Loaded your game from the save file.');
 			} else if (plan) {
-				this.planManager.updateActiveSettings({...plan.settings, ...patch});
+				this.planManager.updateActiveSettings(this.saveApplier.apply(plan.settings, patch));
 				this.notifications.showSuccess(`Loaded settings from the save file into "${target.name}".`);
 			} else if (folder) {
 				// effectiveFolderSettings covers a folder still inheriting; applying the save then gives it custom settings.
-				this.planManager.setFolderSettings(folder.id, {...this.planManager.effectiveFolderSettings(folder.id), ...patch});
+				this.planManager.setFolderSettings(folder.id, this.saveApplier.apply(this.planManager.effectiveFolderSettings(folder.id), patch));
 				this.notifications.showSuccess(`Loaded settings from the save file into "${target.name}".`);
 			}
 		}

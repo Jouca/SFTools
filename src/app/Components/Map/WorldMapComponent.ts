@@ -49,6 +49,7 @@ import {NotificationService} from '@src/Model/NotificationService';
 import {PlanIconResolver} from '@src/Model/Planner/PlanIconResolver';
 import {PlanSettings} from '@src/Model/Planner/PlanSettings';
 import {SettingsManager} from '@src/Model/Settings/SettingsManager';
+import {SaveSettingsApplier} from '@src/Model/SaveFile/SaveSettingsApplier';
 
 /**
  * Game tools (search, layers, measuring, export, the save) sit top-left and act on the game, for every plan;
@@ -326,6 +327,7 @@ export class WorldMapComponent implements OnDestroy
 	private readonly distances = new MapDistanceFormatter();
 
 	public constructor(
+		private readonly saveApplier: SaveSettingsApplier,
 		public readonly backgrounds: MapBackgroundManager,
 		public readonly location: MapLocation,
 		public readonly markers: MapMarkerSource,
@@ -497,7 +499,7 @@ export class WorldMapComponent implements OnDestroy
 		if (dialog === null) {
 			return;
 		}
-		if (patch !== null && dialog.name !== null && this.planSettings.update(settings => ({...settings, ...patch}), false)) {
+		if (patch !== null && dialog.name !== null && this.planSettings.update(settings => this.saveApplier.apply(settings, patch), false)) {
 			this.notifications.showSuccess(`Loaded the save file, and its unlocks into "${dialog.name}".`);
 		} else {
 			this.notifications.showSuccess('Loaded your game from the save file.');

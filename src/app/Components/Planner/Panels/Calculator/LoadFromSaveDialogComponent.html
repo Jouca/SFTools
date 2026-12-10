@@ -43,6 +43,14 @@
 								Power generators &mdash; {{ mapped.summary.generatorsEnabled }} of {{ mapped.summary.generatorsTotal }} enabled
 							</label>
 						</div>
+						@if (mapped.mapConveyors; as conveyors) {
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="load-save-conveyors" [(ngModel)]="loadConveyors" [disabled]="!canLoadUnlocks()"/>
+								<label class="form-check-label" for="load-save-conveyors">
+									Belts and pipes &mdash; belt Mk.{{ conveyors.beltMark }}, pipe Mk.{{ conveyors.pipeMark }}
+								</label>
+							</div>
+						}
 						@if (targetName === null) {
 							<div class="text-secondary small">Open a plan or folder to load its unlocks too.</div>
 						} @else if (planBlocker; as blocker) {

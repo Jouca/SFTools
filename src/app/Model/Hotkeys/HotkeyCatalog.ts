@@ -48,6 +48,7 @@ export class HotkeyCatalog
 		{action: 'calculator.sloops', group: 'calculator', label: 'Sloops', default: {key: '9'}},
 		{action: 'calculator.overclocking', group: 'calculator', label: 'Overclocking', default: {key: '0'}},
 		{action: 'calculator.optimisation', group: 'calculator', label: 'Optimisation', default: {key: '-'}},
+		{action: 'calculator.transport', group: 'calculator', label: 'Transport', default: null},
 
 		{action: 'panel.plans', group: 'panels', label: 'Plans', default: {key: '1', alt: true}},
 		{action: 'panel.calculator', group: 'panels', label: 'Production request', default: {key: '2', alt: true}},

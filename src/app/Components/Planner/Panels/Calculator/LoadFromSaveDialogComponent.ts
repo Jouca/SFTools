@@ -62,6 +62,7 @@ export class LoadFromSaveDialogComponent implements OnInit, OnDestroy
 	public loadMachines = true;
 	public loadRecipes = true;
 	public loadGenerators = true;
+	public loadConveyors = true;
 	public loadTakenNodes = true;
 	public loadCollected = true;
 	public loadPlayers = true;
@@ -142,7 +143,7 @@ export class LoadFromSaveDialogComponent implements OnInit, OnDestroy
 		// Opened from inside a panel, it would stay below other panels: each one stacks on its own.
 		document.body.append(this.host.nativeElement);
 		if (this.mapOnly || !this.canLoadUnlocks()) {
-			this.loadMachines = this.loadRecipes = this.loadGenerators = false;
+			this.loadMachines = this.loadRecipes = this.loadGenerators = this.loadConveyors = false;
 		}
 	}
 
@@ -201,7 +202,7 @@ export class LoadFromSaveDialogComponent implements OnInit, OnDestroy
 
 	private loadsUnlocks(): boolean
 	{
-		return this.canLoadUnlocks() && (this.loadMachines || this.loadRecipes || this.loadGenerators);
+		return this.canLoadUnlocks() && (this.loadMachines || this.loadRecipes || this.loadGenerators || this.loadConveyors);
 	}
 
 	private loadsMap(): boolean
@@ -230,6 +231,7 @@ export class LoadFromSaveDialogComponent implements OnInit, OnDestroy
 			...(this.loadRecipes ? {enabledRecipes: result.enabledRecipes} : {}),
 			...(this.loadMachines ? {disabledMachines: result.disabledMachines} : {}),
 			...(this.loadGenerators ? {enabledFuels: result.enabledFuels} : {}),
+			...(this.loadConveyors && result.mapConveyors ? {mapConveyors: result.mapConveyors} : {}),
 		} : null);
 	}
 

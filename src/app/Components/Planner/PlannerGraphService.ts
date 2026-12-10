@@ -1,4 +1,4 @@
-import {Injectable, OnDestroy, Signal, signal, untracked} from '@angular/core';
+import {effect, Injectable, OnDestroy, Signal, signal, untracked} from '@angular/core';
 import {toObservable} from '@angular/core/rxjs-interop';
 import {Cell, Edge as X6Edge, EdgeToolNativeItem, EdgeView, Export, Graph as X6Graph, Selection} from '@antv/x6';
 import type {Handle as VertexHandle} from '@antv/x6/lib/registry/tool/vertices';
@@ -30,6 +30,7 @@ import {PlannerActionsService} from '@src/Components/Planner/PlannerActionsServi
 import {NodeTooltipContent} from '@src/Components/Planner/Tooltip/NodeTooltipContent';
 import {PlannerNodeTooltipService} from '@src/Components/Planner/Tooltip/PlannerNodeTooltipService';
 import {GraphSvgSnapshot} from '@src/Model/Export/GraphSvgSnapshot';
+import {TransportAdvisor} from '@src/Model/Planner/Belts/TransportAdvisor';
 import {Graph} from '@src/Model/Planner/Graph/Graph';
 import {GraphEdge} from '@src/Model/Planner/Graph/GraphEdge';
 import {GraphEdgeBuilder} from '@src/Model/Planner/Graph/GraphEdgeBuilder';
@@ -143,8 +144,13 @@ export class PlannerGraphService implements OnDestroy
 		private readonly layouter: ElkGraphLayouter,
 		private readonly tooltips: GraphTooltipPresenter,
 		private readonly exporter: GraphSvgExporter,
+		transport: TransportAdvisor,
 	)
 	{
+		effect(() => {
+			transport.conveyors();
+			untracked(() => this.redrawConnections());
+		});
 		toObservable(layoutLock.locked).pipe(skip(1)).subscribe(locked => this.onLayoutLockChanged(locked));
 		this.labelDrag = new EdgeLabelDragController({
 			modelEdge: cellId => this.edgeById.get(cellId),
@@ -512,6 +518,24 @@ export class PlannerGraphService implements OnDestroy
 		return merged;
 	}
 
+	/** Connection labels name the belt, so they are drawn again when the plan's belt or pipe changes. */
+	private redrawConnections(): void
+	{
+		const x6Graph = this.x6Graph;
+		if (!x6Graph || this.edgeById.size === 0) {
+			return;
+		}
+		this.resetPointerState();
+		const graph: Graph = {nodes: [...this.nodeById.values()], edges: [...this.edgeById.values()]};
+		this.edgeGeneration++;
+		x6Graph.batchUpdate(() => {
+			x6Graph.getEdges().forEach(edge => x6Graph.removeCell(edge));
+			this.edgeById.clear();
+			this.addEdges(x6Graph, graph);
+		});
+		this.reselectEdge(x6Graph);
+	}
+
 	/** A saved edge whose node is gone would make x6 throw in its async render. */
 	private addEdges(x6Graph: X6Graph, graph: Graph): void
 	{
@@ -520,7 +544,7 @@ export class PlannerGraphService implements OnDestroy
 			if (nodeIds.has(edge.sourceId) && nodeIds.has(edge.targetId)) {
 				const id = `edge-${this.edgeGeneration}-${i}`;
 				this.edgeById.set(id, edge);
-				x6Graph.addEdge(this.edgePresenter.metadata(edge, id, this.parallelOffsets.get(edge)));
+				x6Graph.addEdge(this.edgePresenter.metadata(edge, id, this.parallelOffsets.get(edge), graph));
 			}
 		});
 	}

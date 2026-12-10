@@ -33,7 +33,7 @@ export class ElkGraphLayouter
 		const layoutEdges = edges.filter(e => nodeIds.has(e.sourceId) && nodeIds.has(e.targetId));
 
 		const elkEdges: ElkExtendedEdge[] = layoutEdges.map((e, i) => {
-			const label = this.edgePresenter.label(e);
+			const label = this.edgePresenter.label(e, {nodes, edges});
 			const size = this.edgePresenter.labelSize(label);
 			return {
 				id: `e${i}`,

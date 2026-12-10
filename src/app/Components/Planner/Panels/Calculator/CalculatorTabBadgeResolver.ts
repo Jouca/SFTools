@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {CalculatorTab} from '@src/Components/Planner/Panels/Calculator/CalculatorTab';
 import {Data} from '@src/Model/Data/Data';
+import {MapPlanDefaults} from '@src/Model/Map/MapPlanDefaults';
 import {EnabledRecipesResolver} from '@src/Model/Planner/EnabledRecipesResolver';
 import {Plan} from '@src/Model/Planner/Plan';
 import {PlanSettings} from '@src/Model/Planner/PlanSettings';
@@ -85,6 +86,8 @@ export class CalculatorTabBadgeResolver
 				];
 				return this.ratio(goals.filter(Boolean).length, goals.length);
 			}
+			case 'transport':
+				return `Mk.${(settings.mapConveyors ?? MapPlanDefaults.CONVEYORS).beltMark}`;
 			default:
 				return null;
 		}

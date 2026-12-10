@@ -1,0 +1,33 @@
+@if (view; as view) {
+	<div class="px-2 pb-2">
+		<div class="card">
+			<div class="card-header d-flex justify-content-between py-1 px-2">
+				<span class="fw-semibold">Manifold rows</span>
+				<span class="badge text-bg-secondary">{{ view.total }}</span>
+			</div>
+			<div class="card-body p-2 d-flex flex-column gap-2 small">
+				@if (view.over) {
+					<div class="text-warning">One machine alone moves more than the fastest belt or pipe carries. Lower its clock speed.</div>
+				}
+				@for (group of view.groups; track $index) {
+					<div>
+						<div class="fw-semibold">
+							{{ group.count }} × row of {{ group.row.machines }}
+							<span class="text-secondary fw-normal">
+								(@for (clock of group.row.clocks; track clock.clockSpeed) {{{ $first ? '' : ', ' }}{{ clock.machines }} &#64; {{ rateFormatter.clock(clock.clockSpeed) }}%})
+							</span>
+						</div>
+						@for (item of group.row.items; track $index) {
+							<div class="d-flex align-items-center gap-1">
+								<span class="text-secondary">{{ item.input ? 'In' : 'Out' }}</span>
+								<game-icon [hash]="item.item.icon" [size]="16" [alt]="item.item.name"></game-icon>
+								<span class="flex-grow-1 text-truncate">{{ item.item.name }}</span>
+								<span class="text-nowrap">{{ rateFormatter.rate(item.rate, item.item) }} · Mk.{{ item.mark }}{{ item.pipe ? ' pipe' : '' }}</span>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+}

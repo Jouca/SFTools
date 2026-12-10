@@ -1,0 +1,33 @@
+<div class="p-2 d-flex flex-column gap-2">
+
+	<info-note>
+		The fastest belt and pipe you have unlocked. Connections show the mark they need and, when one line is not enough, how many.
+		@if (fixedBy; as folder) {
+			Set by the folder &ldquo;{{ folder }}&rdquo;.
+		}
+	</info-note>
+
+	@for (kind of kinds; track kind.key) {
+		<div class="d-flex align-items-center gap-2">
+			<span style="width: 3rem;">{{ kind.label }}</span>
+			<div class="d-flex flex-wrap gap-1" role="group" [attr.aria-label]="'Fastest ' + kind.label.toLowerCase()">
+				@for (rate of kind.rates; track $index) {
+					<button
+						type="button"
+						class="tier btn btn-sm d-flex flex-column align-items-center py-1"
+						[class.btn-primary]="conveyors[kind.key] === $index + 1"
+						[class.btn-outline-secondary]="conveyors[kind.key] !== $index + 1"
+						[attr.aria-pressed]="conveyors[kind.key] === $index + 1"
+						[disabled]="locked"
+						(click)="set(kind.key, $index + 1)"
+					>
+						<game-icon [hash]="icon(kind.classNames[$index])" [size]="40" [alt]="kind.label + ' Mk.' + ($index + 1)"></game-icon>
+						<span class="text-light">Mk.{{ $index + 1 }}</span>
+						<span class="small text-light opacity-75">{{ rate }}/min</span>
+					</button>
+				}
+			</div>
+		</div>
+	}
+
+</div>

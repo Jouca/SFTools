@@ -1,4 +1,4 @@
-import {faBolt, faGaugeHigh, faIndustry, faListCheck, faMountain, faRecycle, faRightFromBracket, faRightToBracket, faScroll, faSliders, faWandMagicSparkles} from '@fortawesome/free-solid-svg-icons';
+import {faBolt, faGaugeHigh, faIndustry, faListCheck, faMountain, faRecycle, faRightFromBracket, faRightToBracket, faScroll, faSliders, faTruckFast, faWandMagicSparkles} from '@fortawesome/free-solid-svg-icons';
 import {CalculatorTab} from '@src/Components/Planner/Panels/Calculator/CalculatorTab';
 import {CalculatorTabDefinition} from '@src/Components/Planner/Panels/Calculator/CalculatorTabDefinition';
 
@@ -18,9 +18,10 @@ export class CalculatorTabDefinitions
 		{id: 'sloops', label: 'Sloops', icon: faWandMagicSparkles, hotkey: 'calculator.sloops', helpTopic: 'request.sloops'},
 		{id: 'overclocking', label: 'Overclocking', icon: faGaugeHigh, hotkey: 'calculator.overclocking', helpTopic: 'request.overclocking'},
 		{id: 'optimisation', label: 'Optimisation', icon: faSliders, hotkey: 'calculator.optimisation', helpTopic: 'request.optimisation'},
+		{id: 'transport', label: 'Transport', icon: faTruckFast, hotkey: 'calculator.transport', helpTopic: 'request.transport'},
 	];
 
-	public static readonly DEFAULT_MORE: readonly CalculatorTab[] = ['machines', 'byproducts', 'sink', 'sloops', 'overclocking', 'optimisation'];
+	public static readonly DEFAULT_MORE: readonly CalculatorTab[] = ['machines', 'byproducts', 'sink', 'sloops', 'overclocking', 'optimisation', 'transport'];
 
 	public static labelOf(tab: CalculatorTab): string
 	{

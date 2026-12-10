@@ -11,6 +11,7 @@ import {PlannerNodePresenter} from '@src/Components/Planner/Canvas/PlannerNodePr
 import {IconUrlService} from '@src/Model/Data/IconUrlService';
 import {VersionManager} from '@src/Model/Data/VersionManager';
 import {KeyedGroups} from '@src/Model/KeyedGroups';
+import {TransportAdvisor} from '@src/Model/Planner/Belts/TransportAdvisor';
 import {Graph} from '@src/Model/Planner/Graph/Graph';
 import {GraphEdge} from '@src/Model/Planner/Graph/GraphEdge';
 import {GraphPoint} from '@src/Model/Planner/Graph/GraphPoint';
@@ -81,14 +82,15 @@ export class PlannerEdgePresenter
 		private readonly rateFormatter: RateFormatter,
 		private readonly settings: SettingsManager,
 		private readonly nodes: PlannerNodePresenter,
+		private readonly transport: TransportAdvisor,
 	)
 	{
 	}
 
-	public metadata(edge: GraphEdge, id: string, offset: GraphPoint | undefined): EdgeMetadata
+	public metadata(edge: GraphEdge, id: string, offset: GraphPoint | undefined, graph: Graph): EdgeMetadata
 	{
 		const e = PlannerEdgePresenter;
-		const label = this.label(edge);
+		const label = this.label(edge, graph);
 		const size = this.labelSize(label);
 		const graphSettings = this.settings.graph();
 		const hasIcon = label.iconUrl !== null && graphSettings.showEdgeItemIcons;
@@ -217,14 +219,25 @@ export class PlannerEdgePresenter
 		};
 	}
 
-	public label(edge: GraphEdge): EdgeLabelText
+	public label(edge: GraphEdge, graph: Graph): EdgeLabelText
 	{
 		const item = this.versionManager.activeItem(edge.itemClassName);
 		return {
 			name: this.wrapLabelName(item?.name ?? edge.itemClassName),
-			rate: this.rateFormatter.rate(edge.amount, item),
+			rate: this.rateFormatter.rate(edge.amount, item) + this.transportSuffix(edge, graph),
 			iconUrl: this.iconUrls.url(item?.icon ?? null, 64),
 		};
+	}
+
+	/** " · Mk.3", or " · 2× Mk.5" when one line is not enough. */
+	private transportSuffix(edge: GraphEdge, graph: Graph): string
+	{
+		const transport = this.transport.edge(edge, graph);
+		if (transport === null) {
+			return '';
+		}
+		const lines = transport.lines > 1 ? `${transport.lines}× ` : '';
+		return ` · ${lines}Mk.${transport.mark}${transport.over ? ' !' : ''}`;
 	}
 
 	public labelSize(label: EdgeLabelText): BoxSize

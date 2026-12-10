@@ -36,6 +36,7 @@ export type HelpTopicId =
 	| 'request.sloops'
 	| 'request.overclocking'
 	| 'request.optimisation'
+	| 'request.transport'
 	| 'settings.numbers'
 	| 'settings.graph'
 	| 'settings.planner'

@@ -39,6 +39,7 @@ export type HotkeyAction =
 	| 'calculator.sloops'
 	| 'calculator.overclocking'
 	| 'calculator.optimisation'
+	| 'calculator.transport'
 	| 'panel.plans'
 	| 'panel.calculator'
 	| 'panel.overview'

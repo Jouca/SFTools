@@ -41,6 +41,7 @@ export class HelpTopicCatalog
 		{topic: 'request.sloops', group: 'request', label: 'Sloops tab', where: 'Production request panel, Sloops tab.'},
 		{topic: 'request.overclocking', group: 'request', label: 'Overclocking tab', where: 'Production request panel, Overclocking tab.'},
 		{topic: 'request.optimisation', group: 'request', label: 'Optimisation tab', where: 'Production request panel, Optimisation tab.'},
+		{topic: 'request.transport', group: 'request', label: 'Transport tab', where: 'Production request panel, Transport tab.'},
 
 		{topic: 'settings.numbers', group: 'settings', label: 'Number settings', where: 'Settings page, Numbers section.'},
 		{topic: 'settings.graph', group: 'settings', label: 'Graph settings', where: 'Settings page, Graph section.'},
