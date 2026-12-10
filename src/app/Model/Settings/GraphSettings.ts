@@ -1,3 +1,4 @@
+import {ManifoldMode} from '@src/Model/Planner/Belts/Manifold';
 import {MachineDisplayMode} from '@src/Model/Settings/MachineDisplayMode';
 import {NodeColors} from '@src/Model/Settings/NodeColors';
 
@@ -45,5 +46,11 @@ export interface GraphSettings
 
 	/** Node fill = accent colour × this (0-1). */
 	readonly nodeFillAmount: number;
+
+	/** How machines are shared between belts when one is not enough. */
+	readonly manifoldMode: ManifoldMode;
+
+	/** Shows the plan with one block per manifold row, read-only. */
+	readonly showMachineRows: boolean;
 
 }

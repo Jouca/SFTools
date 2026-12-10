@@ -6,6 +6,10 @@
 	(dragstart)="$event.preventDefault()"
 ></div>
 
+@if (showMachineRows()) {
+	<planner-row-view></planner-row-view>
+}
+
 <planner-panel-container></planner-panel-container>
 <planner-context-menu></planner-context-menu>
 <planner-node-tooltip></planner-node-tooltip>

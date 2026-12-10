@@ -1,0 +1,10 @@
+<!-- x6 takes over the element it is given, so it gets its own, inside a positioned wrapper that keeps the size. -->
+<div style="position: absolute; inset: 0;">
+	<div #container style="width: 100%; height: 100%;"></div>
+</div>
+
+<div class="card position-absolute flex-row align-items-center gap-2 px-2 py-1" [style.left.px]="bannerLeft" [style.top.px]="bannerTop">
+	<span class="small">Machine rows (read-only)</span>
+	<button type="button" class="btn btn-sm btn-outline-secondary text-light" (click)="fit()">Fit</button>
+	<button type="button" class="btn btn-sm btn-primary" (click)="close()">Back to the plan</button>
+</div>

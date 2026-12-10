@@ -108,6 +108,10 @@ export class PlannerGraphService implements OnDestroy
 	private readonly warningEntriesSignal = signal<GraphWarningEntry[]>([]);
 	public readonly warningEntries: Signal<GraphWarningEntry[]> = this.warningEntriesSignal.asReadonly();
 
+	private readonly drawnSignal = signal(0);
+	/** Counts redraws, for views built from the drawn graph. */
+	public readonly drawn: Signal<number> = this.drawnSignal.asReadonly();
+
 	private readonly contextMenuSubject = new Subject<GraphContextMenuRequest>();
 	public readonly contextMenuRequests: Observable<GraphContextMenuRequest> = this.contextMenuSubject.asObservable();
 
@@ -149,6 +153,7 @@ export class PlannerGraphService implements OnDestroy
 	{
 		effect(() => {
 			transport.conveyors();
+			transport.mode();
 			untracked(() => this.redrawConnections());
 		});
 		toObservable(layoutLock.locked).pipe(skip(1)).subscribe(locked => this.onLayoutLockChanged(locked));
@@ -224,6 +229,7 @@ export class PlannerGraphService implements OnDestroy
 			this.zoomToVisibleArea(x6Graph);
 		}
 		this.trackNodeMoves(x6Graph, graph.nodes);
+		this.markDrawn();
 	}
 
 	/**
@@ -285,6 +291,7 @@ export class PlannerGraphService implements OnDestroy
 				.map(node => this.nodeById.get(node.id))
 				.filter((node): node is Node => node !== undefined));
 		}
+		this.markDrawn();
 	}
 
 	public clear(): void
@@ -302,6 +309,15 @@ export class PlannerGraphService implements OnDestroy
 		this.selectedEdgeKey = null;
 		this.selectedEdgeSignal.set(null);
 		this.warningEntriesSignal.set([]);
+		this.edgeById.clear();
+		this.nodeById.clear();
+		this.markDrawn();
+	}
+
+	/** The graph on the canvas. Its nodes and edges are the plan's own: copy them before changing anything. */
+	public currentGraph(): Graph
+	{
+		return {nodes: [...this.nodeById.values()], edges: [...this.edgeById.values()]};
 	}
 
 	public nodeSize(node: Node): BoxSize
@@ -454,6 +470,11 @@ export class PlannerGraphService implements OnDestroy
 		this.touchGestures?.detach();
 		this.touchGestures = null;
 		this.clear();
+	}
+
+	private markDrawn(): void
+	{
+		untracked(() => this.drawnSignal.update(count => count + 1));
 	}
 
 	private rememberRendered(nodes: Node[]): void

@@ -113,10 +113,11 @@ import {PlanFileDialogService} from '@src/Model/PlanFiles/PlanFileDialogService'
 import {GraphExportDialogService} from '@src/Components/Planner/Export/GraphExportDialogService';
 import {SolveSettingsError} from '@src/Model/Planner/Solver/SolveSettingsError';
 import {ConfirmDialogService} from '@src/Components/Common/ConfirmDialogService';
+import {PlannerRowViewComponent} from '@src/Components/Planner/Rows/PlannerRowViewComponent';
 
 @Component({
 	templateUrl: './PlannerComponent.html',
-	imports: [PlannerPanelContainerComponent, PlannerContextMenuComponent, PlannerNodeTooltipComponent, AddNodeDialogComponent, PlanShareDialogComponent, PlanLinkUnavailableDialogComponent, GraphExportDialogComponent, PlanExportDialogComponent, PlanImportDialogComponent],
+	imports: [PlannerRowViewComponent, PlannerPanelContainerComponent, PlannerContextMenuComponent, PlannerNodeTooltipComponent, AddNodeDialogComponent, PlanShareDialogComponent, PlanLinkUnavailableDialogComponent, GraphExportDialogComponent, PlanExportDialogComponent, PlanImportDialogComponent],
 	providers: [
 		FolderRecalculationService,
 		SubplanSyncService,
@@ -144,6 +145,8 @@ export class PlannerComponent implements AfterViewInit, OnDestroy, HotkeyItemSou
 	private static readonly RATIO_TOLERANCE = 1e-4;
 
 	@ViewChild('graphContainer') private graphContainerRef!: ElementRef<HTMLElement>;
+
+	public readonly showMachineRows = computed(() => this.settings.graph().showMachineRows);
 
 	private hotkeyRegistrations: HotkeyRegistration[] = [];
 

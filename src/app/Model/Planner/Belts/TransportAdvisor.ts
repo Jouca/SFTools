@@ -4,13 +4,15 @@ import {Item} from '@src/Model/Data/Entities/Item';
 import {VersionManager} from '@src/Model/Data/VersionManager';
 import {ConveyorTiers} from '@src/Model/Map/ConveyorTiers';
 import {MapPlanDefaults} from '@src/Model/Map/MapPlanDefaults';
-import {Manifold} from '@src/Model/Planner/Belts/Manifold';
+import {Manifold, ManifoldMode} from '@src/Model/Planner/Belts/Manifold';
 import {Formulas} from '@src/Model/Planner/Formulas';
 import {Graph} from '@src/Model/Planner/Graph/Graph';
 import {GraphEdge} from '@src/Model/Planner/Graph/GraphEdge';
 import {MapConveyors} from '@src/Model/Planner/MapConveyors';
 import {PlanManager} from '@src/Model/Planner/PlanManager';
+import {MachineGroup} from '@src/Model/Planner/Solver/Response/MachineGroup';
 import {RecipeNode} from '@src/Model/Planner/Solver/Response/RecipeNode';
+import {SettingsManager} from '@src/Model/Settings/SettingsManager';
 
 export interface EdgeTransport
 {
@@ -53,7 +55,8 @@ interface Port
 interface NodeMachines
 {
 	readonly ports: Port[];
-	readonly clockSpeeds: number[];
+	/** One entry per machine: the group it belongs to. */
+	readonly groups: MachineGroup[];
 	/** Per machine, per port. */
 	readonly rates: number[][];
 }
@@ -65,11 +68,15 @@ export class TransportAdvisor
 
 	public readonly conveyors: Signal<MapConveyors>;
 
+	public readonly mode: Signal<ManifoldMode>;
+
 	public constructor(
 		planManager: PlanManager,
+		settings: SettingsManager,
 		private readonly versionManager: VersionManager,
 	)
 	{
+		this.mode = computed(() => settings.graph().manifoldMode);
 		this.conveyors = computed(
 			() => planManager.activePlan()?.settings.mapConveyors ?? MapPlanDefaults.CONVEYORS,
 			{equal: (a, b) => a.beltMark === b.beltMark && a.pipeMark === b.pipeMark},
@@ -84,7 +91,7 @@ export class TransportAdvisor
 		}
 		const {pipe, tiers, best, capacity} = this.line(item);
 		let lines = Manifold.linesFor(edge.amount, capacity);
-		let lineRate = edge.amount / lines;
+		let lineRate = this.mode() === 'full' ? Math.min(edge.amount, capacity) : edge.amount / lines;
 		let over = false;
 
 		// A connection that is a node's only one for this item has to follow that node's whole machines.
@@ -101,9 +108,9 @@ export class TransportAdvisor
 				return;
 			}
 			const rates = machines.rates.map(rate => [rate[port]]);
-			const split = Manifold.split(rates, [capacity]);
+			const split = Manifold.split(rates, [capacity], this.mode());
 			over = over || split.over;
-			if (split.rows.length > lines) {
+			if (split.rows.length >= lines) {
 				lines = split.rows.length;
 				lineRate = Math.max(...split.rows.map(row => Manifold.load(rates, row, 0)));
 			}
@@ -115,11 +122,11 @@ export class TransportAdvisor
 	public rows(node: RecipeNode): NodeRows
 	{
 		const machines = this.machines(node);
-		const split = Manifold.split(machines.rates, machines.ports.map(port => this.line(port.item).capacity));
+		const split = this.split(machines);
 
 		const rows = split.rows.map(row => {
 			const clocks = new Map<number, number>();
-			row.forEach(index => clocks.set(machines.clockSpeeds[index], (clocks.get(machines.clockSpeeds[index]) ?? 0) + 1));
+			row.forEach(index => clocks.set(machines.groups[index].clockSpeed, (clocks.get(machines.groups[index].clockSpeed) ?? 0) + 1));
 			return {
 				machines: row.length,
 				clocks: [...clocks].map(([clockSpeed, count]) => ({machines: count, clockSpeed})),
@@ -133,6 +140,22 @@ export class TransportAdvisor
 		return {rows, over: split.over};
 	}
 
+	/** The node's machine groups, cut along its manifold rows. */
+	public rowGroups(node: RecipeNode): MachineGroup[][]
+	{
+		const machines = this.machines(node);
+		return this.split(machines).rows.map(row => {
+			const counts = new Map<MachineGroup, number>();
+			row.forEach(index => counts.set(machines.groups[index], (counts.get(machines.groups[index]) ?? 0) + 1));
+			return [...counts].map(([group, count]) => ({...group, machines: count}));
+		});
+	}
+
+	private split(machines: NodeMachines): {rows: number[][]; over: boolean}
+	{
+		return Manifold.split(machines.rates, machines.ports.map(port => this.line(port.item).capacity), this.mode());
+	}
+
 	private machines(node: RecipeNode): NodeMachines
 	{
 		const ports: Port[] = [
@@ -140,7 +163,7 @@ export class TransportAdvisor
 			...node.recipe.products.map(product => ({item: product.item, input: false})),
 		];
 		const cycles = Formulas.referenceCycles(node.recipe, node.machine) * node.efficiency();
-		const clockSpeeds: number[] = [];
+		const groups: MachineGroup[] = [];
 		const rates: number[][] = [];
 		node.groups.forEach(group => {
 			const groupCycles = cycles * group.clockSpeed / 100;
@@ -150,11 +173,11 @@ export class TransportAdvisor
 				...node.recipe.products.map(product => product.amount * groupCycles * boost),
 			];
 			for (let i = 0; i < group.machines; i++) {
-				clockSpeeds.push(group.clockSpeed);
+				groups.push(group);
 				rates.push(rate);
 			}
 		});
-		return {ports, clockSpeeds, rates};
+		return {ports, groups, rates};
 	}
 
 	private line(item: Item): {pipe: boolean; tiers: ReadonlyArray<number>; best: number; capacity: number}

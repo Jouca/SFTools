@@ -68,6 +68,8 @@ export class SettingsDefaults
 				subplan: '#2a9d8f',
 			},
 			nodeFillAmount: 1,
+			manifoldMode: 'balanced',
+			showMachineRows: false,
 		},
 		planner: {
 			unmakeableItems: 'show',

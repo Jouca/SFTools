@@ -51,6 +51,8 @@ export class SettingsFieldLabels
 		nodeScale: {label: 'Node size', format: SettingsFieldLabels.percent},
 		edgeScale: {label: 'Connection label size', format: SettingsFieldLabels.percent},
 		nodeFillAmount: {label: 'Node fill strength', format: SettingsFieldLabels.percent},
+		manifoldMode: {label: 'Sharing between belts', format: SettingsFieldLabels.choice({balanced: 'Balanced', full: 'Fill each line'})},
+		showMachineRows: {label: 'One block per machine row', format: SettingsFieldLabels.yesNo},
 	};
 
 	public static readonly PLANNER: Record<keyof PlannerSettings, SettingsFieldLabel> = {
