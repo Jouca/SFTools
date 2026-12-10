@@ -59,6 +59,8 @@ export class PlannerGraphService implements OnDestroy
 	public readOnly = false;
 
 	private x6Graph: X6Graph | null = null;
+	/** A view covering the canvas, such as the machine rows: exports show what is on screen. */
+	private coveringGraph: X6Graph | null = null;
 	private touchGestures: GraphTouchGestures | null = null;
 	private touchUsed = false;
 	private suppressNativeContextMenuUntil = 0;
@@ -440,13 +442,19 @@ export class PlannerGraphService implements OnDestroy
 	/** Copying the canvas with its computed styles is the slow part of an export, so the window takes this once and cuts every file and preview from it. */
 	public async exportSnapshot(): Promise<GraphSvgSnapshot | null>
 	{
-		if (this.x6Graph === null) {
+		const shown = this.coveringGraph ?? this.x6Graph;
+		if (shown === null) {
 			return null;
 		}
-		return this.exporter.snapshot(this.x6Graph, cellId => {
+		return this.exporter.snapshot(shown, cellId => {
 			const modelNode = this.nodeById.get(cellId);
 			return modelNode ? this.bodyStroke(modelNode) : null;
 		});
+	}
+
+	public setCoveringGraph(x6Graph: X6Graph | null): void
+	{
+		this.coveringGraph = x6Graph;
 	}
 
 	/** The inspector's ⋮ button: the menu a right-click on the selection opens, for touch screens where a long press is unreliable. */

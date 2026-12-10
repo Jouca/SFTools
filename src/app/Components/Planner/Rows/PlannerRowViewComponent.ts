@@ -1,5 +1,5 @@
 import {AfterViewInit, ChangeDetectionStrategy, Component, effect, ElementRef, Injector, OnDestroy, untracked, ViewChild} from '@angular/core';
-import {Graph as X6Graph} from '@antv/x6';
+import {Export, Graph as X6Graph} from '@antv/x6';
 import {ElkGraphLayouter} from '@src/Components/Planner/Canvas/ElkGraphLayouter';
 import {PlannerEdgePresenter} from '@src/Components/Planner/Canvas/PlannerEdgePresenter';
 import {PlannerNodePresenter} from '@src/Components/Planner/Canvas/PlannerNodePresenter';
@@ -69,6 +69,7 @@ export class PlannerRowViewComponent implements AfterViewInit, OnDestroy
 	public ngOnDestroy(): void
 	{
 		this.generation++;
+		this.plannerGraph.setCoveringGraph(null);
 		this.x6Graph?.dispose();
 		this.x6Graph = null;
 	}
@@ -110,6 +111,8 @@ export class PlannerRowViewComponent implements AfterViewInit, OnDestroy
 			interacting: false,
 		});
 		this.x6Graph = x6Graph;
+		x6Graph.use(new Export());
+		this.plannerGraph.setCoveringGraph(x6Graph);
 		this.edgePresenter.applyCssVariables(x6Graph.container);
 
 		const offsets = this.edgePresenter.parallelOffsets(graph);
